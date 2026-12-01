@@ -20,16 +20,16 @@ export const GET = route(async (req: Request) => {
     supabase.from("problems").select("*"),
     supabase.from("analyses").select("created_at, evidence_count, model, content").eq("kind", "cross").order("created_at", { ascending: false }).limit(1),
   ]);
-  if (completed.error) throw dbError(completed.error);
-  if (probs.error) throw dbError(probs.error);
-  if (cross.error) throw dbError(cross.error);
+  if (completed.error) throw dbError(completed.error, "interviews.count_completed_for_report");
+  if (probs.error) throw dbError(probs.error, "problems.read_for_report");
+  if (cross.error) throw dbError(cross.error, "analyses.read_cross_for_report");
 
   const ids = eligible.map((r) => r.id);
   const people = await loadPeople(supabase, ids);
   const sums = new Map<string, { created_at: string; content: SummaryContent }>();
   if (ids.length) {
     const s = await supabase.from("analyses").select("interview_id, created_at, content").eq("kind", "summary").in("interview_id", ids).order("created_at", { ascending: false });
-    if (s.error) throw dbError(s.error);
+    if (s.error) throw dbError(s.error, "analyses.read_summaries_for_report");
     (s.data ?? []).forEach((x: any) => { if (!sums.has(x.interview_id)) sums.set(x.interview_id, x); });
   }
 

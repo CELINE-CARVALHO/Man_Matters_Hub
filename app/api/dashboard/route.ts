@@ -13,8 +13,8 @@ export const GET = route(async () => {
     loadSettings(supabase),
     supabase.from("analyses").select("created_at, evidence_count, content").eq("kind", "cross").order("created_at", { ascending: false }).limit(1),
   ]);
-  if (iv.error) throw dbError(iv.error);
-  if (an.error) throw dbError(an.error);
+  if (iv.error) throw dbError(iv.error, "interviews.dashboard");
+  if (an.error) throw dbError(an.error, "analyses.latest_cross");
 
   const rows = iv.data ?? [];
   const completed = rows.filter((r) => r.status === "completed");

@@ -14,7 +14,7 @@ export const GET = route(async () => {
   const { supabase } = await requireUser();
   const eligible = await loadEligible(supabase);
   const { data, error } = await supabase.from("analyses").select(COLS).eq("kind", "cross").order("created_at", { ascending: false }).limit(1);
-  if (error) throw dbError(error);
+  if (error) throw dbError(error, "analyses.read_latest_cross");
   const latest = data?.[0] ?? null;
   const stale = !!latest && (latest.evidence_count !== eligible.length ||
     eligible.some((r) => new Date(r.updated_at) > new Date(latest.created_at)));
@@ -39,6 +39,6 @@ export const POST = route(async () => {
   const content = processCross(raw, items);
   const ins = await supabase.from("analyses")
     .insert({ kind: "cross", evidence_count: rows.length, model, content }).select(COLS).single();
-  if (ins.error) throw dbError(ins.error);
+  if (ins.error) throw dbError(ins.error, "analyses.insert_cross");
   return NextResponse.json({ eligible_count: rows.length, min_required: MIN_INTERVIEWS, latest: ins.data, stale: false });
 });

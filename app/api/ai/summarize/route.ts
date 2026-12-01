@@ -15,7 +15,7 @@ export const POST = route(async (req: Request) => {
   const { supabase } = await requireUser();
   const { interviewId } = await parse(req, summarizeSchema);
   const { data, error } = await supabase.from("interviews").select("*").eq("id", interviewId).maybeSingle();
-  if (error) throw dbError(error);
+  if (error) throw dbError(error, "interviews.read_for_summary");
   if (!data) throw new AppError(404, "Interview not found");
   const row = data as InterviewRow;
   if (row.status !== "completed") throw new AppError(422, "Mark the interview as completed before summarising it.");
@@ -29,6 +29,6 @@ export const POST = route(async (req: Request) => {
   const ins = await supabase.from("analyses")
     .insert({ kind: "summary", interview_id: row.id, evidence_count: 1, model, content })
     .select("id, created_at, model, evidence_count, content").single();
-  if (ins.error) throw dbError(ins.error);
+  if (ins.error) throw dbError(ins.error, "analyses.insert_summary");
   return NextResponse.json({ summary: ins.data });
 });

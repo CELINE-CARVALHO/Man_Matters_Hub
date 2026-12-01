@@ -18,7 +18,7 @@ export const GET = route(async (req: Request) => {
   if (category && (CATEGORIES as readonly string[]).includes(category)) query = query.eq("category", category);
   if (status === "draft" || status === "completed") query = query.eq("status", status);
   const { data, error } = await query;
-  if (error) throw dbError(error);
+  if (error) throw dbError(error, "interviews.list");
 
   let items = ((data ?? []) as any[]).map(({ participants, ...r }) => ({ ...r, _name: one(participants)?.name ?? "" }));
   if (q) {
@@ -32,8 +32,17 @@ export const POST = route(async (req: Request) => {
   const { supabase } = await requireUser();
   const { participant_name, phone, ...fields } = await parse(req, interviewSchema);
   const { data, error } = await supabase.from("interviews").insert(fields).select("id").single();
-  if (error) throw dbError(error);
+  if (error) throw dbError(error, "interviews.insert");
   const p = await supabase.from("participants").insert({ interview_id: data.id, name: participant_name, phone });
-  if (p.error) { await supabase.from("interviews").delete().eq("id", data.id); throw dbError(p.error); }
+  if (p.error) {
+    const cleanup = await supabase.from("interviews").delete().eq("id", data.id);
+    if (cleanup.error) {
+      console.error("Supabase interview rollback failed:", {
+        operation: "interviews.rollback_after_participant_insert",
+        code: cleanup.error.code ?? "unknown",
+      });
+    }
+    throw dbError(p.error, "participants.insert");
+  }
   return NextResponse.json({ id: data.id }, { status: 201 });
 });

@@ -12,8 +12,8 @@ export const GET = route(async () => {
     supabase.from("interviews").select("id", { count: "exact", head: true }).eq("status", "completed").eq("consent_feedback", true),
     loadSettings(supabase),
   ]);
-  if (p.error) throw dbError(p.error);
-  if (c.error) throw dbError(c.error);
+  if (p.error) throw dbError(p.error, "problems.list");
+  if (c.error) throw dbError(c.error, "interviews.count_eligible");
   return NextResponse.json({ items: p.data ?? [], eligible_count: c.count ?? 0, settings });
 });
 
@@ -21,6 +21,6 @@ export const POST = route(async (req: Request) => {
   const { supabase } = await requireUser();
   const input = await parse(req, problemSchema);
   const { data, error } = await supabase.from("problems").insert(input).select("id").single();
-  if (error) throw dbError(error);
+  if (error) throw dbError(error, "problems.insert");
   return NextResponse.json({ id: data.id }, { status: 201 });
 });
