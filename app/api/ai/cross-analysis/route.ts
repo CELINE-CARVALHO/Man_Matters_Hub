@@ -31,7 +31,7 @@ export const POST = route(async () => {
   if (items.reduce((n, i) => n + i.text.length, 0) > 80_000)
     throw new AppError(413, "There is too much interview text for a single analysis. Shorten some notes and retry.");
 
-  const { data: raw, model } = await groqJSON<Parameters<typeof processCross>[0]>(
+  const { data: raw, model } = await groqJSON(
     SYSTEM,
     crossPrompt(items),
     CrossSchema

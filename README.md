@@ -4,6 +4,8 @@ Customer research workspace: interview management, Groq-powered analysis, proble
 Stack: Next.js 14 (App Router) · TypeScript · Tailwind · Supabase (Postgres + Auth + RLS) · Groq · Vercel.
 
 ## Setup
+Requires Node.js 22 or later.
+
 1. `npm install`
 2. Create a Supabase project. In **SQL Editor**, run `supabase/schema.sql`.
 3. Copy `.env.example` to `.env.local` and fill in the Supabase URL, anon key and your Groq key (`GROQ_API_KEY` is server-only).
@@ -13,7 +15,8 @@ Stack: Next.js 14 (App Router) · TypeScript · Tailwind · Supabase (Postgres +
 ## Deploy to Vercel
 1. Push to GitHub and import the repo in Vercel (no vercel.json is needed; AI routes set `maxDuration = 60`).
 2. Add the four environment variables from `.env.example`. Do not mark the Supabase ones secret-only; they must be public.
-3. In Supabase, set Authentication > URL Configuration > Site URL to your Vercel domain.
+3. Use Node.js 22 or later for the Vercel project.
+4. In Supabase, set Authentication > URL Configuration > Site URL to your Vercel domain.
 
 ## How privacy works
 - Names and phones live in `participants`; AI routes never select that table into prompts. It is read only to redact those exact strings, plus phone- and email-like patterns, from the notes.
