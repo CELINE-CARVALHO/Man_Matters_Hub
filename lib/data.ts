@@ -3,10 +3,17 @@ import { AppError } from "./http";
 import type { InterviewRow, Settings } from "./types";
 
 export function dbError(e: { code?: string }, operation: string) {
-  console.error("Supabase query failed:", { operation, code: e.code ?? "unknown" });
-  return e.code === "23505" && operation === "interviews.insert"
-    ? new AppError(409, "That research ID is already in use.")
-    : new AppError(500, "Database error. Please try again.");
+  const code = e.code ?? "unknown";
+  console.error("Supabase query failed:", {
+    operation,
+    code,
+    ...(code === "PGRST205" ? { cause: "relation_not_in_postgrest_schema_cache" } : {}),
+  });
+  if (code === "23505" && operation === "interviews.insert")
+    return new AppError(409, "That research ID is already in use.");
+  if (code === "PGRST205")
+    return new AppError(503, "A required database table is unavailable. Verify the Supabase schema and refresh its cache.");
+  return new AppError(500, "Database error. Please try again.");
 }
 
 export const DEFAULT_SETTINGS: Settings = { brand: "Man Matters", target_interviews: 5, final_problem_id: null, final_statement: null };
